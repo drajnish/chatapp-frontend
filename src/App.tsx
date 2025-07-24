@@ -1,14 +1,48 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./context/auth/AuthContext";
 import PublicRoute from "./components/PublicRoute";
 import Register from "./pages/register";
+import Login from "./pages/login";
+import PrivateRoute from "./components/PrivateRoute";
+import ChatPage from "./pages/chat";
 
 function App() {
   const { token, user } = useAuth();
 
   return (
     <Routes>
+      {/* Root route: Redirects to chat if the user is logged in, else to the login page */}
+      <Route
+        path="/"
+        element={
+          token && user?._id ? (
+            <Navigate to="/chat" />
+          ) : (
+            <Navigate to="/login" />
+          )
+        }
+      />
+
+      {/* Private chat route: Can only be accessed by authenticated users */}
+      <Route
+        path="/chat"
+        element={
+          <PrivateRoute>
+            <ChatPage />
+          </PrivateRoute>
+        }
+      />
+
       {/* Public register route: Accessible by everyone */}
+      <Route
+        path="/login"
+        element={
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        }
+      />
+
       <Route
         path="/register"
         element={
